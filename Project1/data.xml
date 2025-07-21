@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StructDefinitions>
+	<MyMessages name="Struct1">
+		<MayField name="header" size="64" position="0">
+			<Properties type="uint64_t"/>
+		</MayField>
+		<MayField name="name" size="256" position="64">
+			<Properties type="char[32]"/>
+		</MayField>
+		<MayField name="isHere" size="8" position="320">
+			<Properties type="uint8_t"/>
+		</MayField>
+	</MyMessages>
+
+	<MyMessages name="Struct2">
+		<MayField name="id" size="32" position="0">
+			<Properties type="int"/>
+		</MayField>
+		<MayField name="value" size="32" position="32">
+			<Properties type="float"/>
+		</MayField>
+	</MyMessages>
+</StructDefinitions>
