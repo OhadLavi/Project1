@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spotify OAuth Redirect Catcher</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background: #121212;
+        color: #f5f5f5;
+      }
+      .wrapper {
+        width: min(640px, 100%);
+        background: rgba(18, 18, 18, 0.9);
+        border-radius: 18px;
+        padding: clamp(1.5rem, 2vw + 1rem, 2.5rem);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      }
+      h1 {
+        margin-top: 0;
+        font-size: clamp(2rem, 3vw + 1rem, 2.75rem);
+        text-align: center;
+      }
+      p {
+        line-height: 1.6;
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      pre {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.25rem;
+        overflow-x: auto;
+        font-size: 0.95rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      button {
+        margin-top: 1.5rem;
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 0.9rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        background: #1db954;
+        color: white;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      button:hover,
+      button:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(29, 185, 84, 0.35);
+      }
+      a.back-link {
+        display: inline-block;
+        margin-top: 1.25rem;
+        text-align: center;
+        color: #1db954;
+      }
+      @media (prefers-color-scheme: light) {
+        body {
+          background: #f5f5f5;
+          color: #111;
+        }
+        .wrapper {
+          background: rgba(255, 255, 255, 0.94);
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+        }
+        pre {
+          background: rgba(0, 0, 0, 0.06);
+        }
+        a.back-link {
+          color: #0d7a37;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrapper">
+      <h1>Spotify OAuth Redirect</h1>
+      <p>
+        Copy the authorization code below and paste it into your integration or
+        exchange it for access tokens.
+      </p>
+      <pre id="output">Waiting for Spotify to redirect with query parameters…</pre>
+      <button type="button" id="copyBtn">Copy code</button>
+      <a class="back-link" href="/spotify-auth-callback/">Back to landing page</a>
+    </main>
+    <script>
+      (function () {
+        const output = document.getElementById("output");
+        const copyBtn = document.getElementById("copyBtn");
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code") || "";
+        const state = params.get("state") || "";
+
+        function render() {
+          if (code || state) {
+            output.textContent = `code: ${code}\nstate: ${state}`;
+          } else {
+            output.textContent = "No query parameters detected. Ensure Spotify is configured to redirect to this exact URL.";
+          }
+        }
+
+        render();
+
+        copyBtn.addEventListener("click", async () => {
+          if (!code) {
+            copyBtn.textContent = "No code to copy";
+            copyBtn.disabled = true;
+            setTimeout(() => {
+              copyBtn.textContent = "Copy code";
+              copyBtn.disabled = false;
+            }, 2000);
+            return;
+          }
+
+          const original = copyBtn.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            copyBtn.textContent = "Copied!";
+          } catch (err) {
+            console.error(err);
+            copyBtn.textContent = "Copy failed";
+          }
+          setTimeout(() => {
+            copyBtn.textContent = original;
+          }, 2500);
+        });
+      })();
+    </script>
+  </body>
+</html>
